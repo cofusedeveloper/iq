@@ -1,0 +1,79 @@
+---
+// src/components/SearchAndFilter.astro
+---
+
+<style>
+	/* Search */
+	.search-container {
+		position: relative;
+		width: 100%;
+		max-width: 600px;
+		margin: 0 auto 1.5rem auto;
+	}
+
+	.search-input {
+		width: 100%;
+		padding: 0.75rem 1rem;
+		font-family: system-ui, sans-serif;
+		font-size: 1rem;
+		border: 1px solid rgb(var(--border));
+		border-radius: 0.75rem;
+		background: hsla(var(--product-card-border));
+		color: rgb(var(--foreground));
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		transition: border-color 0.2s, box-shadow 0.2s;
+	}
+
+	.search-input:focus {
+		outline: none;
+		border-color: rgb(var(--accent));
+		box-shadow: 0 0 0 2px rgb(var(--accent));
+	}
+
+	/* Filter menu */
+	.filter-menu {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 0 auto 2rem auto;
+		max-width: 600px;
+	}
+
+	.filter-btn {
+		padding: 0.4rem 1rem;
+		font-size: 0.875rem;
+		border: 1px solid rgb(var(--border));
+		background: transparent;
+		color: rgb(var(--foreground));
+		border-radius: 999px;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.filter-btn.active,
+	.filter-btn:hover {
+		background: rgb(var(--accent)/0.1);
+		color: rgb(var(--accent));
+		border-color: rgb(var(--accent));
+	}
+</style>
+
+<div class="search-container">
+	<input
+		type="text"
+		id="search-input"
+		class="search-input"
+		placeholder="Search products..."
+	/>
+</div>
+
+<div class="filter-menu">
+	<button class="filter-btn active" data-filter="all">All</button>
+	<button class="filter-btn" data-filter="Telegram">Telegram</button>
+	<button class="filter-btn" data-filter="Instagram">Instagram</button>
+	<button class="filter-btn" data-filter="WhatsApp">WhatsApp</button>
+	<button class="filter-btn" data-filter="Trackers">Trackers</button>
+	<button class="filter-btn" data-filter="Outreach">Outreach</button>
+</div>

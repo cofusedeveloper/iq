@@ -1,49 +1,420 @@
+--- 
+import { getCollection } from 'astro:content';
+import BaseHead from '../../src/components/BaseHead.astro';
+import Footer from '../../src/components/Footer.astro';
+import ProductCard from '../../src/components/ProductCard.astro';
+import SideBar from '../../src/components/SideBar.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../src/consts';
+const products = (await getCollection('products')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
----
-
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+<head>
+<BaseHead title="iqqi" description={SITE_DESCRIPTION} />
+<style>
+:root {
+  --accent: 179 255 0; /* #b3ff00 en RGB */
+}
+
+[data-theme="dark"] {
+  --accent: 179 255 0; /* #b3ff00 en RGB */
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 1024px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-container {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 1.5rem auto;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  border: 1px solid rgb(var(--border));
+  border-radius: 0.75rem;
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: rgb(var(--accent));
+  box-shadow: 0 0 0 2px rgb(var(--accent));
+}
+
+.filter-menu {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 auto 2rem auto;
+  max-width: 600px;
+}
+
+.filter-btn {
+  padding: 0.4rem 1rem;
+  font-size: 0.875rem;
+  border: 1px solid rgb(var(--border));
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: rgb(var(--accent) / 0.1);
+  color: rgb(var(--accent));
+  border-color: rgb(var(--accent));
+}
+
+.products-item[style*="display: none"] {
+  display: none !important;
+}
+
+/* Hero Section Styles */
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 0 2rem;
+  background: rgb(var(--background));
+}
+
+.title-brand {
+  font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  animation: fadeInUp 0.8s ease-out forwards;
+  position: relative;
+  background: rgb(var(--background));
+}
+
+.iqqi-text {
+  color: rgb(0 0 0); 
+}
+
+.app-text {
+  color: rgb(var(--accent)); /* Nuevo color verde */
+}
+
+@media (prefers-color-scheme: dark) {
+  .iqqi-text {
+    color: rgb(255 255 255);
+  }
+}
+
+html.dark .iqqi-text {
+  color: rgb(255 255 255);
+}
+
+.hero-subtitle {
+  font-weight: 500;
+  background: linear-gradient(135deg, rgb(var(--muted-foreground)) 0%, rgb(var(--foreground)) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeInUp 0.8s ease-out 0.2s forwards;
+  opacity: 0;
+}
+
+.hero-description {
+  animation: fadeInUp 0.8s ease-out 0.4s forwards;
+  opacity: 0;
+  background: rgb(var(--background));
+}
+
+.cta-container {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0;
+  animation: fadeInUp 0.8s ease-out 0.6s forwards;
+  opacity: 0;
+  flex-wrap: wrap;
+  background: rgb(var(--background));
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.cta-primary {
+  background: linear-gradient(135deg, rgb(var(--accent)) 0%, rgb(var(--accent)) 100%);
+  color: rgb(0 0 0); /* Texto negro para mejor contraste con el verde */
+  box-shadow: 0 4px 15px rgba(179, 255, 0, 0.3);
+}
+
+.cta-primary:hover {
+  box-shadow: 0 6px 20px rgba(179, 255, 0, 0.4);
+}
+
+.cta-secondary {
+  background: transparent;
+  color: rgb(var(--foreground));
+  border-color: rgb(var(--border));
+}
+
+.cta-secondary:hover {
+  background: rgb(var(--accent) / 0.1);
+  border-color: rgb(var(--accent));
+  color: rgb(var(--accent));
+}
+
+/* Floating shapes animation */
+.floating-shapes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.shape {
+  position: absolute;
+  opacity: 0.1;
+  animation: float 20s infinite ease-in-out;
+}
+
+.shape-1 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgb(var(--accent)) 0%, transparent 70%);
+  top: -100px;
+  right: -100px;
+  animation-delay: 0s;
+}
+
+.shape-2 {
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgb(var(--accent)) 0%, transparent 70%);
+  bottom: -50px;
+  left: -50px;
+  animation-delay: 5s;
+}
+
+.shape-3 {
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgb(var(--foreground)) 0%, transparent 70%);
+  top: 50%;
+  left: 10%;
+  animation-delay: 10s;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(30px, -30px) rotate(120deg);
+  }
+  66% {
+    transform: translate(-20px, 20px) rotate(240deg);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pulse animation for CTA */
+.cta-primary {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 4px 15px rgba(179, 255, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 4px 25px rgba(179, 255, 0, 0.5);
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 1023px) {
+  #main-content {
+    padding-top: 0 !important;
+  }
+  .hero-section {
+    padding: 2rem 0 1.5rem;
+  }
+  .title-brand {
+    font-size: 2.5rem !important;
+  }
+  .hero-subtitle {
+    font-size: 1.5rem !important;
+  }
+}
+
+/* Asegurar que todos los elementos tengan el background correcto */
+html, body, div, section, main, header, footer, ul, li, h1, h2, h3, h4, h5, h6, p, span {
+  background-color: rgb(var(--background));
+}
+</style>
+</head>
+<body class="bg-background text-foreground transition-colors duration-200">
+<div class="min-h-screen flex flex-col bg-background">
+  <div class="flex-1 flex relative bg-background">
+    <SideBar siteTitle={SITE_TITLE} />
+    <div 
+      id="main-content"
+      class="flex-1 transition-all duration-300 lg:ml-64 pt-0 lg:pt-0 bg-background"
+    >
+      <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-background">
+        <div class="hero-section bg-background">
+          <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+          </div>
+          <h1 class="font-bold mt-8 mb-4 text-center bg-background">
+            <span class="block text-6xl md:text-7xl mb-2 transition-opacity duration-300 title-brand bg-background">
+              <span class="iqqi-text">iqqi</span><span class="app-text">.pro</span>
+            </span>
+          </h1>
+          <br>
+          <p class="text-muted-foreground text-lg text-center mt-0 mb-4 hero-description bg-background">1,000+ automations in the works — join the build</p>
+
+          <div class="cta-container bg-background">
+            <a href="#" class="cta-btn cta-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              Get Started Free
+            </a>
+            <a href="#" class="cta-btn cta-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Watch Demo
+            </a>
+          </div>
+        </div>
+
+        <div class="search-container bg-background">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search products..."
+          />
+        </div>
+        <div class="filter-menu bg-background">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="Telegram">Telegram</button>
+          <button class="filter-btn" data-filter="Instagram">Instagram</button>
+          <button class="filter-btn" data-filter="WhatsApp">WhatsApp</button>
+          <button class="filter-btn" data-filter="AI">AI</button>
+          <button class="filter-btn" data-filter="Sales">Sales</button>
+          <button class="filter-btn" data-filter="Other">Other</button>
+        </div>
+        <ul class="products-grid bg-background">
+          {products.map(product => (
+            <li 
+              class="products-item bg-background" 
+              data-title={product.data.title.toLowerCase()}
+              data-category={product.data.category || ''}
+            >
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('search-input');
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const productsItems = document.querySelectorAll('.products-item');
+  let currentFilter = 'all';
+  let currentSearch = '';
+
+  function applyFilters() {
+    productsItems.forEach(item => {
+      if (!(item instanceof HTMLElement)) return;
+      const title = item.getAttribute('data-title') || '';
+      const category = item.getAttribute('data-category') || '';
+      const matchesSearch = currentSearch === '' || title.includes(currentSearch);
+      const matchesFilter = currentFilter === 'all' || category === currentFilter;
+      item.style.display = (matchesSearch && matchesFilter) ? 'block' : 'none';
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const target = e.target;
+      if (target instanceof HTMLInputElement) {
+        currentSearch = target.value.trim().toLowerCase();
+        applyFilters();
+      }
+    });
+  }
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filterValue = btn.getAttribute('data-filter');
+      currentFilter = filterValue || 'all';
+      applyFilters();
+    });
+  });
+});
+</script>
+</body>
 </html>

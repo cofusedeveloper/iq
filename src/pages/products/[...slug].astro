@@ -1,0 +1,20 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import LayoutPost from '../../layouts/LayoutPost.astro';
+
+export async function getStaticPaths() {
+	const products = await getCollection('products');
+	return products.map((products) => ({
+		params: { slug: products.id },
+		props: products,
+	}));
+}
+type Props = CollectionEntry<'products'>;
+
+const products = Astro.props;
+const { Content } = await render(products);
+---
+
+<LayoutPost {...products.data}>
+	<Content />
+</LayoutPost>

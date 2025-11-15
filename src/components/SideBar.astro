@@ -1,0 +1,476 @@
+---
+import { SITE_TITLE } from '../../src/consts';
+import favicon from '../../public/favicon.svg?url';
+
+interface Props {
+  siteTitle: string;
+}
+
+const { siteTitle } = Astro.props;
+---
+
+<script is:inline>
+  (function () {
+    const isDesktop = window.innerWidth >= 1024;
+    const isMini = isDesktop && localStorage.getItem('sidebar-mini') === 'true';
+
+    if (isMini) {
+      document.documentElement.classList.add('sidebar-mini');
+    }
+
+    document.documentElement.style.setProperty('--sidebar-width', isMini && isDesktop ? '5rem' : '16rem');
+    document.documentElement.style.setProperty('--main-content-margin', isMini && isDesktop ? '5rem' : '16rem');
+    document.documentElement.style.setProperty('--transition-duration', '0ms');
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'sidebar-mini') {
+        const newState = e.newValue === 'true';
+        if (window.innerWidth >= 1024) {
+          document.documentElement.classList.toggle('sidebar-mini', newState);
+          document.documentElement.style.setProperty('--sidebar-width', newState ? '5rem' : '16rem');
+          document.documentElement.style.setProperty('--main-content-margin', newState ? '5rem' : '16rem');
+          const announcement = document.querySelector('.fixed[style*="margin-left"]');
+          if (announcement instanceof HTMLElement) announcement.style.marginLeft = newState ? '5rem' : '16rem';
+        }
+      }
+    });
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.documentElement.style.setProperty('--transition-duration', '300ms');
+      }, 50);
+    });
+  })();
+</script>
+
+<!-- Announcement Header -->
+<div
+  class="fixed top-0 left-0 right-0 bg-[#b3ff00] py-3 px-4 text-black text-center z-50 transition-all duration-(--transition-duration)"
+  style="margin-left: var(--sidebar-width);"
+>
+  <div class="flex items-center justify-center gap-4">
+    <div class="flex items-center gap-2">
+      <img src={favicon} alt="Logo" class="w-4 h-4 shadow-sm" />
+      <span class="font-medium">All bots will be available soon!</span>
+    </div>
+    <a
+      href="/waitlist"
+      class="bg-black text-white hover:bg-gray-800 px-4 py-1 rounded-full text-sm font-medium transition-colors duration-200"
+    >
+      Join Waitlist
+    </a>
+  </div>
+</div>
+
+<aside
+  id="sidebar"
+  class="fixed top-0 left-0 bottom-0 w-(--sidebar-width) bg-white dark:bg-black border-r border-gray-200 dark:border-neutral-800 z-40 flex flex-col transition-all duration-(--transition-duration)"
+>
+  <!-- Sidebar Header -->
+  <div class="h-14 flex items-center justify-between px-4 border-b border-gray-200 dark:border-neutral-800">
+    <span class="sidebar-brand flex items-center">
+      <img src={favicon} alt="Logo" class="w-4 h-4 mr-2 shrink-0 shadow-sm" />
+      <h2 class="m-0 text-base font-bold">
+        <a href="/" class="no-underline text-foreground hover:text-foreground">
+          {siteTitle}
+        </a>
+      </h2>
+    </span>
+    <button
+      id="sidebar-toggle"
+      class="flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
+      aria-label="Toggle sidebar"
+    >
+  <svg class="w-5 h-5 transition-transform duration-(--transition-duration)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-6">
+    <!-- Explore Section -->
+    <div>
+      <div class="sidebar-section-title text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 px-3 mb-2 tracking-wider">
+        Explore
+      </div>
+      <ul class="space-y-1">
+        <li>
+          <a href="/" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#products" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Products</span>
+          </a>
+        </li>
+        <li>
+          <a href="#automations" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Automations</span>
+          </a>
+        </li>
+        <li>
+          <a href="#statistics" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Statistics</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Categories Section -->
+    <div>
+      <div class="sidebar-section-title text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 px-3 mb-2 tracking-wider">
+        Categories
+      </div>
+      <ul class="space-y-1">
+        <li>
+          <a href="#featured" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Featured</span>
+            <span class="sidebar-badge px-2 py-0.5 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 rounded-full">Hot</span>
+          </a>
+        </li>
+        <li>
+          <a href="#latest" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Recent</span>
+          </a>
+        </li>
+        <li>
+          <a href="#clients" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Clients</span>
+          </a>
+        </li>
+        <li>
+          <a href="#hosted" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Hosted</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Resources Section -->
+    <div>
+      <div class="sidebar-section-title text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 px-3 mb-2 tracking-wider">
+        Resources
+      </div>
+      <ul class="space-y-1">
+        <li>
+          <a href="#docs" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Documentation</span>
+          </a>
+        </li>
+        <li>
+          <a href="#community" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Community</span>
+          </a>
+        </li>
+        <li>
+          <a href="#help" class="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800">
+            <svg class="sidebar-icon w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="sidebar-text flex-1 whitespace-nowrap">Help</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Connect Section -->
+    <div class="mt-auto pt-6 border-t border-gray-200 dark:border-neutral-800">
+      <div class="sidebar-section-title text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 px-3 mb-3 tracking-wider">
+        Connect
+      </div>
+      <div class="flex justify-center gap-3 px-3">
+        <a href="https://m.webtoo.ls/@astro" target="_blank" rel="noopener noreferrer" class="flex p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-lg" aria-label="Mastodon">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M11.19 12.195c2.016-.24 3.77-1.475 3.99-2.603.348-1.778.32-4.339.32-4.339 0-3.47-2.286-4.488-2.286-4.488C12.062.238 10.083.017 8.027 0h-.05C5.92.017 3.942.238 2.79.765c0 0-2.285 1.017-2.285 4.488l-.002.662c-.004.64-.007 1.35.011 2.091.083 3.394.626 6.74 3.78 7.57 1.454.383 2.703.463 3.709.408 1.823-.1 2.847-.647 2.847-.647l-.06-1.317s-1.303.41-2.767.36c-1.45-.05-2.98-.156-3.215-1.928a3.614 3.614 0 0 1-.033-.496s1.424.346 3.228.428c1.103.05 2.137-.064 3.188-.189zm1.613-2.47H11.13v-4.08c0-.859-.364-1.295-1.091-1.295-.804 0-1.207.517-1.207 1.541v2.233H7.168V5.89c0-1.024-.403-1.541-1.207-1.541-.727 0-1.091.436-1.091 1.296v4.079H3.197V5.522c0-.859.22-1.541.66-2.046.456-.505 1.052-.764 1.793-.764.856 0 1.504.328 1.933.983L8 4.39l.417-.695c.429-.655 1.077-.983 1.934-.983.74 0 1.336.259 1.791.764.442.505.661 1.187.661 2.046v4.203z"/>
+          </svg>
+        </a>
+        <a href="https://github.com/withastro/astro" target="_blank" rel="noopener noreferrer" class="flex p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-lg" aria-label="GitHub">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87-.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+</aside>
+
+<!-- Mobile Overlay -->
+<div
+  id="sidebar-overlay"
+  class="fixed inset-0 bg-black bg-opacity-50 z-30 opacity-0 pointer-events-none lg:hidden"
+></div>
+
+<!-- Coming Soon Modal -->
+<div id="comingSoonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.5);">
+  <div class="relative bg-white/95 dark:bg-neutral-900/95 rounded-2xl shadow-2xl border border-gray-100 dark:border-neutral-800 w-80 mx-auto overflow-hidden flex flex-col items-center justify-center p-8 backdrop-blur-sm">
+    
+    <!-- Icono decorativo -->
+    <div class="w-16 h-16 rounded-full bg-gray-50 dark:bg-neutral-800 flex items-center justify-center mb-6">
+      <svg class="w-8 h-8 text-gray-400 dark:text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
+    
+    <!-- Content -->
+    <h3 class="text-2xl font-light text-black dark:text-white mb-3 text-center tracking-tight">Coming Soon</h3>
+    <p class="text-sm text-gray-500 dark:text-gray-400 text-center mb-8 leading-relaxed">
+      We're working on something amazing
+    </p>
+    
+    <!-- Button -->
+    <button id="closeModal" class="w-full bg-[#b3ff00] text-black px-6 py-3 rounded-xl font-medium hover:bg-[#c8ff33] transition-all duration-300 text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+      Close
+    </button>
+  </div>
+</div>
+<style is:global>
+  :root {
+    --sidebar-width: 16rem;
+    --main-content-margin: 16rem;
+    --transition-duration: 300ms;
+  }
+
+  .sidebar-mini .sidebar-text,
+  .sidebar-mini .sidebar-badge,
+  .sidebar-mini .sidebar-section-title {
+    opacity: 0;
+    width: 0 !important;
+    overflow: hidden;
+    transition: opacity 0.2s ease, width 0.2s ease;
+  }
+
+  .sidebar-mini .sidebar-brand h2 {
+    opacity: 0;
+    width: 0 !important;
+    overflow: hidden;
+  }
+
+  .sidebar-mini .sidebar-icon {
+    margin: 0 auto;
+  }
+
+  .sidebar-mini #sidebar-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .fixed[style*="margin-left"] {
+    transition: margin-left var(--transition-duration) ease;
+  }
+
+  @media (max-width: 1023px) {
+    #sidebar {
+      transform: translateX(-100%);
+      transition: transform var(--transition-duration) ease !important;
+    }
+    #sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    #sidebar-overlay {
+      transition: opacity var(--transition-duration) ease;
+    }
+    .fixed[style*="margin-left"] {
+      margin-left: 0 !important;
+    }
+    .sidebar-mini #sidebar {
+      width: 16rem !important;
+      transform: translateX(-100%);
+    }
+    .sidebar-mini #sidebar.mobile-open {
+      transform: translateX(0);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #sidebar {
+      transform: translateX(0) !important;
+    }
+    #main-content {
+      margin-left: var(--main-content-margin) !important;
+      transition: margin-left var(--transition-duration) ease;
+    }
+  }
+</style>
+
+<script lang="ts">
+  document.addEventListener('DOMContentLoaded', function () {
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+  const announcementHeader = document.querySelector('.fixed[style*="margin-left"]');
+
+    if (!sidebar || !sidebarToggle) return;
+
+    function toggleMiniState() {
+      const isCurrentlyMini = document.documentElement.classList.contains('sidebar-mini');
+      const newMiniState = !isCurrentlyMini;
+
+      document.documentElement.classList.toggle('sidebar-mini', newMiniState);
+      document.documentElement.style.setProperty('--sidebar-width', newMiniState ? '5rem' : '16rem');
+      document.documentElement.style.setProperty('--main-content-margin', newMiniState ? '5rem' : '16rem');
+
+      if (announcementHeader instanceof HTMLElement) {
+        announcementHeader.style.marginLeft = newMiniState ? '5rem' : '16rem';
+      }
+
+      localStorage.setItem('sidebar-mini', newMiniState.toString());
+    }
+
+    sidebarToggle.addEventListener('click', function () {
+      if (window.innerWidth >= 1024) {
+        toggleMiniState();
+      } else {
+        const isOpen = sidebar.classList.contains('mobile-open');
+        sidebar.classList.toggle('mobile-open', !isOpen);
+        if (sidebarOverlay) {
+          sidebarOverlay.classList.toggle('opacity-100', !isOpen);
+          sidebarOverlay.classList.toggle('pointer-events-auto', !isOpen);
+          sidebarOverlay.classList.toggle('opacity-0', isOpen);
+          sidebarOverlay.classList.toggle('pointer-events-none', isOpen);
+        }
+        document.body.style.overflow = isOpen ? '' : 'hidden';
+      }
+    });
+
+    if (sidebarOverlay) {
+      sidebarOverlay.addEventListener('click', function () {
+        sidebar.classList.remove('mobile-open');
+        sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
+        sidebarOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+        document.body.style.overflow = '';
+      });
+    }
+
+    // Coming Soon Modal
+    const comingSoonModal = document.getElementById('comingSoonModal');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    function showComingSoonModal() {
+      if (!comingSoonModal) return;
+      comingSoonModal.classList.remove('hidden');
+      comingSoonModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      document.body.style.paddingRight = '0';
+    }
+
+    function hideComingSoonModal() {
+      if (!comingSoonModal) return;
+      comingSoonModal.classList.add('hidden');
+      comingSoonModal.classList.remove('flex');
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+    }
+
+    if (closeModalBtn) {
+      closeModalBtn.addEventListener('click', hideComingSoonModal);
+    }
+    
+    // Close modal when clicking outside
+    if (comingSoonModal) {
+      comingSoonModal.addEventListener('click', function(e) {
+        if (e.target === comingSoonModal) {
+          hideComingSoonModal();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && comingSoonModal && !comingSoonModal.classList.contains('hidden')) {
+        hideComingSoonModal();
+      }
+    });
+    
+    // Prevent scroll on modal
+    if (comingSoonModal) {
+      comingSoonModal.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+      }, false);
+    }
+
+    // Apply to all sidebar links except Home
+    const sidebarLinks = sidebar.querySelectorAll('a[href]:not([href="/"])');
+    sidebarLinks.forEach((link) => {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        showComingSoonModal();
+        if (window.innerWidth < 1024) {
+          sidebar.classList.remove('mobile-open');
+          if (sidebarOverlay) {
+            sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
+            sidebarOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+          }
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+  // Responsive resize handler
+  /** @type {number | null} */
+  let resizeTimeout = null;
+    window.addEventListener('resize', function () {
+      if (resizeTimeout) {
+        clearTimeout(resizeTimeout);
+      }
+      resizeTimeout = setTimeout(function () {
+        const isDesktop = window.innerWidth >= 1024;
+        const isMini = localStorage.getItem('sidebar-mini') === 'true';
+
+        if (isDesktop) {
+          document.documentElement.classList.toggle('sidebar-mini', isMini);
+          document.documentElement.style.setProperty('--sidebar-width', isMini ? '5rem' : '16rem');
+          document.documentElement.style.setProperty('--main-content-margin', isMini ? '5rem' : '16rem');
+          if (announcementHeader instanceof HTMLElement) {
+            announcementHeader.style.marginLeft = isMini ? '5rem' : '16rem';
+          }
+          sidebar.classList.remove('mobile-open');
+          if (sidebarOverlay) {
+            sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
+            sidebarOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+          }
+        } else {
+          document.documentElement.classList.remove('sidebar-mini');
+          document.documentElement.style.setProperty('--sidebar-width', '16rem');
+          if (announcementHeader instanceof HTMLElement) {
+            announcementHeader.style.marginLeft = '0';
+          }
+          sidebar.classList.remove('mobile-open');
+          if (sidebarOverlay) {
+            sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
+          }
+        }
+        document.body.style.overflow = '';
+      }, 100);
+    });
+  });
+</script>
